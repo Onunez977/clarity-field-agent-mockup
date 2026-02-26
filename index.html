@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clarity Field Agent — Mobile Mockup</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0d1117;
+    --navy2: #161b22;
+    --navy3: #1c2333;
+    --card: #21262d;
+    --border: #30363d;
+    --blue: #2563eb;
+    --blue-light: #3b82f6;
+    --blue-dim: #1d4ed8;
+    --orange: #f97316;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #eab308;
+    --gold: #f59e0b;
+    --silver: #9ca3af;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --text-muted: #6e7681;
+  }
+
+  body {
+    background: #0a0d12;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ─── TOP NAV ─── */
+  .top-nav {
+    background: var(--navy2);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+  }
+  .top-nav .logo { font-weight: 700; font-size: 15px; color: var(--blue-light); margin-right: 16px; }
+  .nav-btn {
+    background: var(--navy3);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .nav-btn:hover { background: var(--card); color: var(--text); }
+  .nav-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+  /* ─── SCREENS ─── */
+  .screen { display: none; }
+  .screen.active { display: flex; justify-content: center; align-items: flex-start; padding: 40px 24px; min-height: calc(100vh - 57px); }
+
+  /* ─── PHONE FRAME ─── */
+  .phone-frame {
+    width: 390px;
+    height: 844px;
+    background: var(--navy);
+    border-radius: 44px;
+    border: 8px solid #1a1a2e;
+    box-shadow: 0 0 0 2px #2a2a4a, 0 40px 80px rgba(0,0,0,0.7);
+    overflow: hidden;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .phone-notch {
+    width: 120px; height: 34px;
+    background: #1a1a2e;
+    border-radius: 0 0 20px 20px;
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+  }
+  .phone-content { height: 100%; overflow: hidden; position: relative; }
+
+  /* ─── SHARED COMPONENTS ─── */
+  .badge {
+    padding: 2px 8px; border-radius: 4px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+  }
+  .badge-red { background: rgba(239,68,68,0.2); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+  .badge-blue { background: rgba(37,99,235,0.2); color: var(--blue-light); border: 1px solid rgba(37,99,235,0.3); }
+  .badge-green { background: rgba(34,197,94,0.2); color: var(--green); border: 1px solid rgba(34,197,94,0.3); }
+  .badge-orange { background: rgba(249,115,22,0.2); color: var(--orange); border: 1px solid rgba(249,115,22,0.3); }
+  .badge-gray { background: rgba(107,114,128,0.2); color: var(--silver); border: 1px solid rgba(107,114,128,0.3); }
+  .btn { padding: 10px; border-radius: 8px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; transition: opacity 0.15s; }
+  .btn:hover { opacity: 0.85; }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-secondary { background: var(--navy3); color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+  .btn-full { width: 100%; padding: 12px; font-size: 14px; }
+  .link-btn { background: none; border: none; color: var(--blue-light); font-size: 12px; cursor: pointer; text-decoration: underline; }
+  .text-xs { font-size: 11px; }
+  .text-muted { color: var(--text-muted); }
+  .text-dim { color: var(--text-dim); }
+  .divider { height: 1px; background: var(--border); margin: 12px 0; }
+  .form-input {
+    background: var(--navy3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px;
+    font-size: 13px; color: var(--text); width: 100%;
+  }
+  .form-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+
+  /* ─── BOTTOM NAV ─── */
+  .bottom-nav {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 70px;
+    background: var(--navy2);
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-around;
+    padding-bottom: 8px;
+    z-index: 10;
+  }
+  .bnav-item {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 3px; cursor: pointer; padding: 6px 16px;
+    border-radius: 8px; transition: background 0.15s;
+  }
+  .bnav-item:hover { background: var(--navy3); }
+  .bnav-icon { font-size: 20px; }
+  .bnav-label { font-size: 10px; color: var(--text-muted); }
+  .bnav-item.active .bnav-label { color: var(--blue-light); }
+  .bnav-camera {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--blue); border: 3px solid var(--navy2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(37,99,235,0.5);
+    margin-top: -16px;
+    transition: background 0.15s;
+  }
+  .bnav-camera:hover { background: var(--blue-dim); }
+  .bnav-camera.active { background: var(--orange); box-shadow: 0 4px 14px rgba(249,115,22,0.5); }
+
+  /* ════════════════════════════════════════
+     SCREEN 1 — FIELD MODE MAP
+  ════════════════════════════════════════ */
+  .map-bg {
+    width: 100%; height: 844px;
+    background-color: #1e2d3d;
+    position: relative; overflow: hidden;
+  }
+  /* Simulated street map base */
+  .map-base {
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 29px, rgba(255,255,255,0.04) 30px),
+      repeating-linear-gradient(90deg, transparent, transparent 49px, rgba(255,255,255,0.04) 50px);
+    background-color: #1e2d3d;
+  }
+  /* Arterial roads */
+  .road-h { position: absolute; height: 5px; background: rgba(255,255,255,0.09); left: 0; right: 0; }
+  .road-v { position: absolute; width: 5px; background: rgba(255,255,255,0.09); top: 0; bottom: 0; }
+  .road-h.major { height: 8px; background: rgba(255,255,255,0.14); }
+  .road-v.major { width: 8px; background: rgba(255,255,255,0.14); }
+  /* Heatmap */
+  .heatmap {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 130px 90px at 28% 38%, rgba(34,197,94,0.3) 0%, transparent 70%),
+      radial-gradient(ellipse 90px 70px at 55% 52%, rgba(34,197,94,0.22) 0%, transparent 70%),
+      radial-gradient(ellipse 70px 55px at 72% 28%, rgba(234,179,8,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 55px 45px at 14% 68%, rgba(239,68,68,0.14) 0%, transparent 70%);
+  }
+  /* Zone overlays */
+  .zone { position: absolute; border-radius: 3px; }
+  .zone-blue { background: rgba(37,99,235,0.12); border: 1.5px solid rgba(37,99,235,0.6); }
+  .zone-red { background: rgba(239,68,68,0.1); border: 1.5px solid rgba(239,68,68,0.55); }
+  /* Pins */
+  .map-pin {
+    position: absolute; width: 10px; height: 10px;
+    border-radius: 50%; border: 2px solid rgba(255,255,255,0.4);
+  }
+  /* Agent dot */
+  .agent-me {
+    position: absolute;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--blue-light);
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 6px rgba(59,130,246,0.25);
+    z-index: 4;
+  }
+  /* Breadcrumb trail */
+  .trail-line {
+    position: absolute;
+    border: 0; border-top: 2px dashed rgba(59,130,246,0.35);
+    transform-origin: left center;
+  }
+
+  /* Layer toggle bar */
+  .layer-bar {
+    position: absolute; top: 48px; left: 12px; right: 12px;
+    background: rgba(13,17,23,0.88);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 10px;
+    display: flex; gap: 4px; align-items: center; z-index: 5;
+  }
+  .layer-toggle {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 2px; padding: 5px 8px;
+    border-radius: 7px; cursor: pointer;
+    transition: background 0.15s; flex: 1;
+  }
+  .layer-toggle.on { background: rgba(37,99,235,0.2); }
+  .layer-toggle .li { font-size: 13px; }
+  .layer-toggle .ll { font-size: 9px; color: var(--text-muted); }
+  .layer-toggle.on .ll { color: var(--blue-light); }
+
+  /* Job card bottom sheet */
+  .job-sheet {
+    position: absolute; bottom: 70px; left: 0; right: 0;
+    background: var(--navy2);
+    border-top: 1px solid var(--border);
+    border-radius: 18px 18px 0 0;
+    padding: 14px 16px;
+    z-index: 5;
+  }
+  .sheet-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 12px; }
+  .found-btn {
+    position: absolute; bottom: 218px; left: 50%; transform: translateX(-50%);
+    background: var(--orange); color: #fff;
+    border: none; border-radius: 24px;
+    padding: 11px 26px; font-size: 14px; font-weight: 700;
+    cursor: pointer; box-shadow: 0 4px 18px rgba(249,115,22,0.4);
+    z-index: 6; white-space: nowrap;
+  }
+  .job-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; margin-top: 10px; }
+
+  /* ════════════════════════════════════════
+     SCREEN 2 — FOUND VEHICLE
+  ════════════════════════════════════════ */
+  .fv-header {
+    background: var(--navy2); padding: 50px 16px 14px;
+    display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .step-dots { display: flex; gap: 6px; margin-left: auto; }
+  .step-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+  .step-dot.active { background: var(--blue-light); }
+  .viewfinder {
+    width: 100%; height: 270px; background: #000;
+    border-radius: 12px; border: 2px solid var(--border);
+    position: relative; display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .vf-corner { position: absolute; width: 22px; height: 22px; border-color: rgba(255,255,255,0.55); border-style: solid; }
+  .vf-corner.tl { top:10px;left:10px;border-width:2px 0 0 2px; }
+  .vf-corner.tr { top:10px;right:10px;border-width:2px 2px 0 0; }
+  .vf-corner.bl { bottom:10px;left:10px;border-width:0 0 2px 2px; }
+  .vf-corner.br { bottom:10px;right:10px;border-width:0 2px 2px 0; }
+  .gps-bar {
+    background: rgba(0,0,0,0.55); border-radius: 6px;
+    padding: 6px 12px; display: flex; align-items: center; gap: 8px; margin-top: 10px;
+  }
+  .gps-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  .shutter-btn {
+    width: 68px; height: 68px; border-radius: 50%;
+    background: #fff; border: 4px solid var(--border);
+    cursor: pointer; font-size: 26px;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.1s;
+  }
+  .shutter-btn:hover { transform: scale(0.95); }
+  .photo-thumb {
+    width: 96px; height: 76px; background: #1a2535;
+    border-radius: 8px; border: 1px solid var(--border);
+    position: relative; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+  }
+  .gps-stamp {
+    position: absolute; bottom: 3px; left: 3px; right: 3px;
+    background: rgba(0,0,0,0.72); border-radius: 3px;
+    padding: 2px 4px; font-size: 8px; color: var(--green);
+  }
+  .agent-card {
+    background: var(--navy3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px; margin-top: 14px;
+  }
+  .agent-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--blue-dim); display: flex; align-items: center;
+    justify-content: center; font-size: 13px; font-weight: 700;
+  }
+
+  /* ════════════════════════════════════════
+     SCREEN 3 — GRID MODE (street-level map)
+  ════════════════════════════════════════ */
+  .grid-screen {
+    width: 100%; height: 844px;
+    position: relative; overflow: hidden;
+    background: #e8e0d0; /* light map base */
+  }
+
+  /* SVG map canvas */
+  #grid-svg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+  }
+
+  /* Scanned block overlay colors */
+  .block-done { fill: rgba(34,197,94,0.45); stroke: rgba(34,197,94,0.8); stroke-width: 1.5; }
+  .block-recent { fill: rgba(59,130,246,0.5); stroke: rgba(59,130,246,0.9); stroke-width: 2; }
+  .block-current { fill: rgba(59,130,246,0.7); stroke: #fff; stroke-width: 2.5; }
+  .block-unscanned { fill: rgba(200,210,230,0.15); stroke: rgba(100,120,150,0.35); stroke-width: 1; }
+  .road-stroke { fill: none; stroke: #fff; stroke-linecap: round; }
+  .road-label { fill: #555; font-size: 9px; font-family: sans-serif; }
+
+  /* Grid top bar */
+  .grid-topbar {
+    position: absolute; top: 48px; left: 10px; right: 10px;
+    background: rgba(13,17,23,0.92);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 14px; z-index: 5;
+  }
+  .grid-mode-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .progress-track { height: 6px; background: var(--navy3); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--green); border-radius: 3px; transition: width 0.5s; }
+  .progress-labels { display: flex; justify-content: space-between; margin-top: 4px; }
+
+  /* Agent location marker on SVG map */
+  .agent-marker {
+    position: absolute;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--blue-light);
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 5px rgba(59,130,246,0.3), 0 0 20px rgba(59,130,246,0.5);
+    z-index: 6;
+    transform: translate(-50%, -50%);
+    animation: agent-pulse 2s infinite;
+  }
+  @keyframes agent-pulse {
+    0%,100% { box-shadow: 0 0 0 5px rgba(59,130,246,0.3), 0 0 20px rgba(59,130,246,0.4); }
+    50% { box-shadow: 0 0 0 9px rgba(59,130,246,0.15), 0 0 28px rgba(59,130,246,0.6); }
+  }
+
+  /* LPR scan flash effect */
+  .scan-flash {
+    position: absolute;
+    width: 280px; height: 60px;
+    background: linear-gradient(90deg, transparent 0%, rgba(34,197,94,0.15) 40%, rgba(34,197,94,0.3) 50%, rgba(34,197,94,0.15) 60%, transparent 100%);
+    border-top: 1px solid rgba(34,197,94,0.5);
+    border-bottom: 1px solid rgba(34,197,94,0.5);
+    left: 50%; top: 55%; transform: translate(-50%, -50%);
+    z-index: 5; pointer-events: none;
+    animation: scan-sweep 3s ease-in-out infinite;
+  }
+  @keyframes scan-sweep {
+    0%,100% { opacity: 0.4; top: 50%; }
+    50% { opacity: 0.9; top: 54%; }
+  }
+
+  /* Recently scanned plate popup */
+  .scan-popup {
+    position: absolute;
+    top: 170px; right: 12px;
+    background: rgba(13,17,23,0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(34,197,94,0.4);
+    border-radius: 10px;
+    padding: 8px 12px;
+    z-index: 7;
+    min-width: 140px;
+  }
+  .scan-popup-label { font-size: 9px; color: var(--green); font-weight: 700; letter-spacing: 1px; margin-bottom: 4px; }
+  .scan-plate { font-size: 18px; font-weight: 800; letter-spacing: 2px; color: var(--text); }
+  .scan-state { font-size: 10px; color: var(--text-dim); }
+  .scan-time { font-size: 9px; color: var(--text-muted); margin-top: 2px; }
+  .scan-history {
+    position: absolute;
+    top: 290px; right: 12px;
+    background: rgba(13,17,23,0.88);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    z-index: 7;
+    min-width: 140px;
+  }
+  .scan-history-label { font-size: 9px; color: var(--text-muted); font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; }
+  .scan-hist-row { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+  .scan-hist-plate { font-size: 12px; font-weight: 700; color: var(--text); }
+  .scan-hist-time { font-size: 10px; color: var(--text-muted); margin-left: auto; }
+
+  /* Grid bottom bar */
+  .grid-bottom {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: rgba(13,17,23,0.94);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    padding: 12px 20px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    z-index: 5;
+  }
+  .grid-stat { text-align: center; }
+  .grid-stat-val { font-size: 20px; font-weight: 800; }
+  .grid-stat-label { font-size: 10px; color: var(--text-muted); }
+
+  /* ════════════════════════════════════════
+     SCREEN 4 — LEADERBOARD
+  ════════════════════════════════════════ */
+  .lb-header {
+    background: var(--navy2); padding: 50px 16px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .lb-title { font-size: 22px; font-weight: 800; }
+  .lb-subtitle { font-size: 13px; color: var(--text-dim); margin-top: 2px; }
+  .lb-month-nav { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .month-arrow {
+    background: var(--navy3); border: 1px solid var(--border);
+    color: var(--text); width: 28px; height: 28px;
+    border-radius: 6px; cursor: pointer; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .lb-date-range { font-size: 11px; color: var(--text-muted); margin-left: auto; }
+
+  .podium-section {
+    padding: 20px 16px 12px;
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .podium-slot { display: flex; flex-direction: column; align-items: center; flex: 1; }
+  .podium-avatar {
+    width: 50px; height: 50px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700;
+    border: 3px solid; margin-bottom: 5px; position: relative;
+  }
+  .podium-crown { position: absolute; top: -17px; font-size: 16px; }
+  .podium-name { font-size: 11px; font-weight: 600; text-align: center; }
+  .podium-score { font-size: 10px; color: var(--text-dim); }
+  .podium-block {
+    width: 100%; border-radius: 5px 5px 0 0; margin-top: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800;
+  }
+  .slot-1 .podium-avatar { border-color: var(--gold); background: rgba(245,158,11,0.15); }
+  .slot-2 .podium-avatar { border-color: var(--silver); background: rgba(156,163,175,0.15); }
+  .slot-3 .podium-avatar { border-color: #b45309; background: rgba(180,83,9,0.15); }
+  .slot-1 .podium-block { height: 76px; background: rgba(245,158,11,0.15); color: var(--gold); }
+  .slot-2 .podium-block { height: 54px; background: rgba(156,163,175,0.1); color: var(--silver); }
+  .slot-3 .podium-block { height: 42px; background: rgba(180,83,9,0.1); color: #b45309; }
+
+  .lb-list { padding: 0 16px 140px; overflow-y: auto; }
+  .lb-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 0; border-bottom: 1px solid rgba(48,54,61,0.5);
+  }
+  .lb-row.me { background: rgba(37,99,235,0.08); border-radius: 8px; padding: 11px 8px; margin: 0 -8px; }
+  .lb-rank { width: 22px; text-align: center; font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .lb-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--navy3); display: flex; align-items: center;
+    justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0;
+  }
+  .lb-name { font-size: 13px; flex: 1; }
+  .lb-score { font-size: 13px; font-weight: 700; }
+  .lb-trend { font-size: 12px; }
+  .trend-up { color: var(--green); }
+  .trend-down { color: var(--red); }
+  .lb-role-tabs {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: var(--navy2); border-top: 1px solid var(--border);
+    display: flex; z-index: 5; height: 58px;
+  }
+  .role-tab {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: var(--text-dim); cursor: pointer;
+    border-bottom: 2px solid transparent; transition: all 0.15s;
+  }
+  .role-tab.active { color: var(--blue-light); border-bottom-color: var(--blue-light); }
+
+  .av-orange { background: rgba(249,115,22,0.2); color: var(--orange); }
+  .av-blue { background: rgba(37,99,235,0.2); color: var(--blue-light); }
+  .av-yellow { background: rgba(234,179,8,0.2); color: var(--yellow); }
+  .av-purple { background: rgba(168,85,247,0.2); color: #a855f7; }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav">
+  <span class="logo">⚡ Clarity Field Agent</span>
+  <button class="nav-btn active" onclick="showScreen('jobs')">💼 Active Jobs</button>
+  <button class="nav-btn" onclick="showScreen('found')">📷 Found Vehicle</button>
+  <button class="nav-btn" onclick="showScreen('grid')">⬛ Grid Mode</button>
+  <button class="nav-btn" onclick="showScreen('leaderboard')">🏆 Leaderboard</button>
+</nav>
+
+<!-- ════════════════════════════════════════
+     SCREEN 1 — ACTIVE JOBS
+════════════════════════════════════════ -->
+<div id="screen-jobs" class="screen active">
+  <div class="phone-frame">
+    <div class="phone-notch"></div>
+    <div class="phone-content" style="background:var(--navy);display:flex;flex-direction:column;height:100%;">
+
+      <!-- TOP 1/3: Mini map showing agent + job pins -->
+      <div style="height:280px;background:#1e2d3d;position:relative;overflow:hidden;flex-shrink:0;">
+        <!-- Map base grid -->
+        <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 29px,rgba(255,255,255,0.03) 30px),repeating-linear-gradient(90deg,transparent,transparent 49px,rgba(255,255,255,0.03) 50px);background-color:#1e2d3d;"></div>
+        <!-- Roads -->
+        <div style="position:absolute;height:7px;background:rgba(255,255,255,0.1);left:0;right:0;top:90px;"></div>
+        <div style="position:absolute;height:7px;background:rgba(255,255,255,0.1);left:0;right:0;top:190px;"></div>
+        <div style="position:absolute;width:7px;background:rgba(255,255,255,0.1);top:0;bottom:0;left:100px;"></div>
+        <div style="position:absolute;width:7px;background:rgba(255,255,255,0.1);top:0;bottom:0;left:220px;"></div>
+        <div style="position:absolute;width:7px;background:rgba(255,255,255,0.1);top:0;bottom:0;left:320px;"></div>
+
+        <!-- Agent position (blue pulsing dot) -->
+        <div style="position:absolute;width:14px;height:14px;border-radius:50%;background:var(--blue-light);border:2px solid #fff;box-shadow:0 0 0 6px rgba(59,130,246,0.25);top:140px;left:195px;z-index:4;"></div>
+
+        <!-- Job pins with priority badges -->
+        <!-- Job 1 - URGENT - closest -->
+        <div style="position:absolute;top:72px;left:80px;z-index:3;">
+          <div style="background:var(--red);color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:10px;white-space:nowrap;box-shadow:0 2px 8px rgba(239,68,68,0.5);">1 · 0.3mi</div>
+          <div style="width:2px;height:6px;background:var(--red);margin:0 auto;"></div>
+        </div>
+        <!-- Job 2 - HIGH -->
+        <div style="position:absolute;top:48px;left:230px;z-index:3;">
+          <div style="background:var(--orange);color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:10px;white-space:nowrap;box-shadow:0 2px 8px rgba(249,115,22,0.4);">2 · 0.7mi</div>
+          <div style="width:2px;height:6px;background:var(--orange);margin:0 auto;"></div>
+        </div>
+        <!-- Job 3 - HIGH -->
+        <div style="position:absolute;top:170px;left:290px;z-index:3;">
+          <div style="background:var(--orange);color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:10px;white-space:nowrap;box-shadow:0 2px 8px rgba(249,115,22,0.4);">3 · 1.1mi</div>
+          <div style="width:2px;height:6px;background:var(--orange);margin:0 auto;"></div>
+        </div>
+        <!-- Job 4 - NORMAL -->
+        <div style="position:absolute;top:200px;left:60px;z-index:3;">
+          <div style="background:var(--text-muted);color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:10px;white-space:nowrap;">4 · 1.8mi</div>
+          <div style="width:2px;height:6px;background:var(--text-muted);margin:0 auto;"></div>
+        </div>
+        <!-- Job 5 - NORMAL -->
+        <div style="position:absolute;top:40px;left:310px;z-index:3;">
+          <div style="background:var(--text-muted);color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:10px;white-space:nowrap;">5 · 2.4mi</div>
+          <div style="width:2px;height:6px;background:var(--text-muted);margin:0 auto;"></div>
+        </div>
+
+        <!-- Header overlay -->
+        <div style="position:absolute;top:0;left:0;right:0;padding:40px 14px 8px;display:flex;align-items:center;justify-content:space-between;">
+          <div style="font-size:15px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.8);">Active Jobs</div>
+          <div style="background:rgba(13,17,23,0.75);backdrop-filter:blur(6px);border:1px solid var(--border);border-radius:8px;padding:4px 10px;font-size:11px;color:var(--text-dim);">5 open · sorted by proximity</div>
+        </div>
+      </div>
+
+      <!-- BOTTOM 2/3: Job queue list -->
+      <div style="flex:1;overflow-y:auto;padding:0 0 70px 0;">
+
+        <!-- Job 1 — URGENT, closest -->
+        <div style="padding:14px 16px;border-bottom:1px solid var(--border);background:rgba(239,68,68,0.04);cursor:pointer;" onclick="this.style.background='rgba(239,68,68,0.08)'">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <div style="background:var(--red);color:#fff;font-size:11px;font-weight:800;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</div>
+            <span class="badge badge-red">URGENT</span>
+            <span style="font-size:11px;color:var(--green);margin-left:auto;">📍 0.3 mi away</span>
+          </div>
+          <div style="font-size:15px;font-weight:700;">2019 Toyota Camry · White</div>
+          <div style="font-size:12px;color:var(--text-dim);margin-top:2px;">Marcus D. Johnson</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">4821 Oakwood Dr, Cleveland OH</div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:8px;">
+            <span style="font-size:11px;color:var(--text-muted);">🕐 Added 8 min ago</span>
+            <span style="font-size:11px;color:var(--text-muted);">Ally Financial</span>
+            <button class="btn btn-primary" style="padding:5px 14px;font-size:11px;margin-left:auto;">Accept</button>
+          </div>
+        </div>
+
+        <!-- Job 2 — HIGH -->
+        <div style="padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <div style="background:var(--orange);color:#fff;font-size:11px;font-weight:800;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</div>
+            <span class="badge badge-orange">HIGH</span>
+            <span style="font-size:11px;color:var(--text-dim);margin-left:auto;">📍 0.7 mi away</span>
+          </div>
+          <div style="font-size:15px;font-weight:700;">2020 Honda Accord · Silver</div>
+          <div style="font-size:12px;color:var(--text-dim);margin-top:2px;">Tanya R. Rivera</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">1102 E 71st St, Cleveland OH</div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:8px;">
+            <span style="font-size:11px;color:var(--text-muted);">🕐 Added 22 min ago</span>
+            <span style="font-size:11px;color:var(--text-muted);">DriveTime</span>
+            <button class="btn btn-primary" style="padding:5px 14px;font-size:11px;margin-left:auto;">Accept</button>
+          </div>
+        </div>
+
+        <!-- Job 3 — HIGH -->
+        <div style="padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <div style="background:var(--orange);color:#fff;font-size:11px;font-weight:800;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</div>
+            <span class="badge badge-orange">HIGH</span>
+            <span style="font-size:11px;color:var(--text-dim);margin-left:auto;">📍 1.1 mi away</span>
+          </div>
+          <div style="font-size:15px;font-weight:700;">2021 Chevy Malibu · Black</div>
+          <div style="font-size:12px;color:var(--text-dim);margin-top:2px;">DeShawn A. Porter</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">887 Carnegie Ave, Cleveland OH</div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:8px;">
+            <span style="font-size:11px;color:var(--text-muted);">🕐 Added 35 min ago</span>
+            <span style="font-size:11px;color:var(--text-muted);">Capital One</span>
+            <button class="btn btn-primary" style="padding:5px 14px;font-size:11px;margin-left:auto;">Accept</button>
+          </div>
+        </div>
+
+        <!-- Job 4 — NORMAL -->
+        <div style="padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;opacity:0.8;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <div style="background:var(--text-muted);color:#fff;font-size:11px;font-weight:800;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">4</div>
+            <span class="badge badge-gray">NORMAL</span>
+            <span style="font-size:11px;color:var(--text-dim);margin-left:auto;">📍 1.8 mi away</span>
+          </div>
+          <div style="font-size:15px;font-weight:700;">2018 Ford F-150 · Blue</div>
+          <div style="font-size:12px;color:var(--text-dim);margin-top:2px;">Calvin R. Murphy</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">3340 Cedar Ave, Cleveland OH</div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:8px;">
+            <span style="font-size:11px;color:var(--text-muted);">🕐 Added 1h ago</span>
+            <span style="font-size:11px;color:var(--text-muted);">Westlake Financial</span>
+            <button class="btn btn-secondary" style="padding:5px 14px;font-size:11px;margin-left:auto;">Accept</button>
+          </div>
+        </div>
+
+        <!-- Job 5 — NORMAL -->
+        <div style="padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;opacity:0.8;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <div style="background:var(--text-muted);color:#fff;font-size:11px;font-weight:800;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">5</div>
+            <span class="badge badge-gray">NORMAL</span>
+            <span style="font-size:11px;color:var(--text-dim);margin-left:auto;">📍 2.4 mi away</span>
+          </div>
+          <div style="font-size:15px;font-weight:700;">2017 Nissan Altima · Red</div>
+          <div style="font-size:12px;color:var(--text-dim);margin-top:2px;">Patricia L. Washington</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">9201 Euclid Ave, Cleveland OH</div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:8px;">
+            <span style="font-size:11px;color:var(--text-muted);">🕐 Added 2h ago</span>
+            <span style="font-size:11px;color:var(--text-muted);">Ally Financial</span>
+            <button class="btn btn-secondary" style="padding:5px 14px;font-size:11px;margin-left:auto;">Accept</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom nav -->
+      <div class="bottom-nav">
+        <div class="bnav-item" onclick="showScreen('grid')"><span class="bnav-icon">🗺</span><span class="bnav-label">Grid</span></div>
+        <div class="bnav-item active" onclick="showScreen('jobs')"><span class="bnav-icon">💼</span><span class="bnav-label">Jobs</span></div>
+        <div class="bnav-camera" onclick="showScreen('found')" title="Found Vehicle">📷</div>
+        <div class="bnav-item" onclick="showScreen('leaderboard')"><span class="bnav-icon">🏆</span><span class="bnav-label">Leaderboard</span></div>
+        <div class="bnav-item"><span class="bnav-icon">👤</span><span class="bnav-label">Profile</span></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN 2 — SCAN / FOUND VEHICLE (tabbed)
+════════════════════════════════════════ -->
+<div id="screen-found" class="screen">
+  <div class="phone-frame">
+    <div class="phone-notch"></div>
+    <div class="phone-content" style="background:#000;display:flex;flex-direction:column;height:100%;position:relative;">
+
+      <!-- Tab header -->
+      <div style="position:absolute;top:0;left:0;right:0;z-index:20;padding-top:36px;">
+        <div style="display:flex;background:rgba(0,0,0,0.6);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.1);">
+          <div id="tab-scan" onclick="switchTab('scan')" style="flex:1;padding:12px 0;text-align:center;font-size:14px;font-weight:700;color:#fff;border-bottom:2px solid var(--blue-light);cursor:pointer;">Scan</div>
+          <div id="tab-report" onclick="switchTab('report')" style="flex:1;padding:12px 0;text-align:center;font-size:14px;font-weight:600;color:rgba(255,255,255,0.45);border-bottom:2px solid transparent;cursor:pointer;">Vehicle Found</div>
+        </div>
+      </div>
+
+      <!-- ── TAB 1: SCAN ── -->
+      <div id="panel-scan" style="display:flex;flex-direction:column;height:100%;">
+
+        <!-- Full-screen camera viewfinder -->
+        <div style="flex:1;background:#0a0f14;position:relative;overflow:hidden;">
+
+          <!-- Simulated camera feed — dark street scene -->
+          <div style="position:absolute;inset:0;background:linear-gradient(180deg,#0a0f14 0%,#111820 40%,#0d1520 100%);">
+            <!-- Fake road/car silhouettes -->
+            <div style="position:absolute;bottom:180px;left:0;right:0;height:3px;background:rgba(255,255,255,0.06);"></div>
+            <div style="position:absolute;bottom:175px;left:30%;width:120px;height:60px;background:rgba(40,50,65,0.8);border-radius:8px 8px 2px 2px;"></div>
+            <div style="position:absolute;bottom:175px;right:20%;width:100px;height:50px;background:rgba(35,45,60,0.7);border-radius:6px 6px 2px 2px;"></div>
+            <!-- Headlight glare -->
+            <div style="position:absolute;bottom:170px;left:calc(30% + 20px);width:20px;height:8px;background:rgba(255,240,200,0.6);border-radius:50%;filter:blur(4px);"></div>
+            <div style="position:absolute;bottom:170px;left:calc(30% + 80px);width:20px;height:8px;background:rgba(255,240,200,0.6);border-radius:50%;filter:blur(4px);"></div>
+          </div>
+
+          <!-- LPR scan zone overlay -->
+          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:300px;height:90px;">
+            <!-- Corner brackets -->
+            <div style="position:absolute;top:0;left:0;width:22px;height:22px;border-top:2px solid rgba(34,197,94,0.9);border-left:2px solid rgba(34,197,94,0.9);"></div>
+            <div style="position:absolute;top:0;right:0;width:22px;height:22px;border-top:2px solid rgba(34,197,94,0.9);border-right:2px solid rgba(34,197,94,0.9);"></div>
+            <div style="position:absolute;bottom:0;left:0;width:22px;height:22px;border-bottom:2px solid rgba(34,197,94,0.9);border-left:2px solid rgba(34,197,94,0.9);"></div>
+            <div style="position:absolute;bottom:0;right:0;width:22px;height:22px;border-bottom:2px solid rgba(34,197,94,0.9);border-right:2px solid rgba(34,197,94,0.9);"></div>
+            <!-- Scan sweep line -->
+            <div id="sweep-line" style="position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(34,197,94,0.9),transparent);top:0;animation:sweep 2s ease-in-out infinite;"></div>
+            <!-- Label -->
+            <div style="position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font-size:10px;color:rgba(34,197,94,0.8);letter-spacing:1px;white-space:nowrap;">ALIGN LICENSE PLATE</div>
+          </div>
+
+          <!-- Live plate reading display (top center) -->
+          <div style="position:absolute;top:86px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);border:1px solid rgba(34,197,94,0.4);border-radius:10px;padding:6px 16px;text-align:center;white-space:nowrap;">
+            <div style="font-size:9px;color:rgba(34,197,94,0.8);letter-spacing:1px;margin-bottom:2px;">READING PLATE</div>
+            <div id="live-plate" style="font-size:22px;font-weight:900;letter-spacing:4px;color:#fff;font-family:monospace;">_ _ _ _ _ _</div>
+          </div>
+
+          <!-- GPS bar bottom of camera -->
+          <div style="position:absolute;bottom:160px;left:12px;right:12px;background:rgba(0,0,0,0.5);border-radius:6px;padding:5px 10px;display:flex;align-items:center;gap:6px;">
+            <div style="width:6px;height:6px;border-radius:50%;background:var(--green);"></div>
+            <span style="font-size:10px;color:rgba(255,255,255,0.6);">41.4806° N, 81.7124° W · 2:47 PM</span>
+            <span style="margin-left:auto;font-size:10px;color:rgba(255,255,255,0.4);">847 scans today</span>
+          </div>
+
+          <!-- HOTLIST HIT ALERT (shown when a match is detected) -->
+          <div id="hotlist-alert" style="display:none;position:absolute;inset:0;background:rgba(239,68,68,0.15);border:3px solid var(--red);z-index:10;animation:alert-pulse 1s ease-in-out infinite;">
+            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.92);border:2px solid var(--red);border-radius:16px;padding:24px 28px;text-align:center;width:290px;">
+              <div style="font-size:28px;margin-bottom:8px;">🚨</div>
+              <div style="font-size:13px;font-weight:800;color:var(--red);letter-spacing:1px;margin-bottom:4px;">HOTLIST MATCH</div>
+              <div style="font-size:26px;font-weight:900;letter-spacing:3px;color:#fff;font-family:monospace;margin-bottom:6px;">GVR4951</div>
+              <div style="font-size:13px;color:var(--text-dim);margin-bottom:2px;">2019 Toyota Camry · White</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-bottom:20px;">Marcus D. Johnson · Ally Financial</div>
+              <button onclick="reportFromScan()" style="width:100%;background:var(--red);color:#fff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:800;cursor:pointer;letter-spacing:0.5px;">🚩 Report Vehicle Found</button>
+              <button onclick="dismissAlert()" style="width:100%;background:none;border:none;color:rgba(255,255,255,0.4);font-size:12px;cursor:pointer;margin-top:10px;">Dismiss — Continue Scanning</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scan thumbnail carousel -->
+        <div style="background:#0d1117;border-top:1px solid var(--border);padding:10px 0 10px 12px;flex-shrink:0;">
+          <div style="font-size:9px;color:var(--text-muted);letter-spacing:1px;margin-bottom:8px;padding-right:12px;display:flex;align-items:center;">
+            <span>RECENT SCANS</span>
+            <span id="carousel-count" style="margin-left:auto;padding-right:12px;color:var(--text-muted);">4 scans</span>
+          </div>
+          <div id="scan-carousel" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;">
+            <!-- Scan thumbnails — no match -->
+            <div class="scan-thumb">
+              <div class="scan-thumb-img">🚗</div>
+              <div class="scan-thumb-plate">FJG2093</div>
+              <div class="scan-thumb-time">12s</div>
+            </div>
+            <div class="scan-thumb">
+              <div class="scan-thumb-img">🚙</div>
+              <div class="scan-thumb-plate">DM0T55</div>
+              <div class="scan-thumb-time">28s</div>
+            </div>
+            <div class="scan-thumb">
+              <div class="scan-thumb-img">🚗</div>
+              <div class="scan-thumb-plate">033YY7</div>
+              <div class="scan-thumb-time">41s</div>
+            </div>
+            <div class="scan-thumb">
+              <div class="scan-thumb-img">🚕</div>
+              <div class="scan-thumb-plate">H8304</div>
+              <div class="scan-thumb-time">55s</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Demo button to trigger hotlist alert -->
+        <div style="background:#0d1117;padding:8px 12px;border-top:1px solid var(--border);flex-shrink:0;">
+          <button onclick="triggerHotlistAlert()" style="width:100%;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:var(--red);border-radius:8px;padding:8px;font-size:11px;font-weight:600;cursor:pointer;">🔴 Demo: Trigger Hotlist Match</button>
+        </div>
+
+      </div><!-- end panel-scan -->
+
+      <!-- ── TAB 2: VEHICLE FOUND ── -->
+      <div id="panel-report" style="display:none;flex-direction:column;height:100%;position:relative;">
+
+        <!-- STEP 1: Photo capture -->
+        <div id="report-step1" style="display:flex;flex-direction:column;height:100%;">
+
+          <!-- Camera viewfinder -->
+          <div style="flex:1;background:#0a0f14;position:relative;overflow:hidden;">
+            <!-- Simulated dark scene -->
+            <div style="position:absolute;inset:0;background:linear-gradient(180deg,#0a0f14 0%,#111820 50%,#0d1520 100%);">
+              <div style="position:absolute;bottom:200px;left:0;right:0;height:3px;background:rgba(255,255,255,0.05);"></div>
+              <div style="position:absolute;bottom:200px;left:25%;width:130px;height:65px;background:rgba(40,50,65,0.85);border-radius:8px 8px 2px 2px;"></div>
+              <div style="position:absolute;bottom:200px;right:15%;width:105px;height:55px;background:rgba(35,45,60,0.75);border-radius:6px 6px 2px 2px;"></div>
+            </div>
+
+            <!-- Corner frame brackets -->
+            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:260px;height:195px;">
+              <div style="position:absolute;top:0;left:0;width:24px;height:24px;border-top:2px solid rgba(255,255,255,0.7);border-left:2px solid rgba(255,255,255,0.7);"></div>
+              <div style="position:absolute;top:0;right:0;width:24px;height:24px;border-top:2px solid rgba(255,255,255,0.7);border-right:2px solid rgba(255,255,255,0.7);"></div>
+              <div style="position:absolute;bottom:0;left:0;width:24px;height:24px;border-bottom:2px solid rgba(255,255,255,0.7);border-left:2px solid rgba(255,255,255,0.7);"></div>
+              <div style="position:absolute;bottom:0;right:0;width:24px;height:24px;border-bottom:2px solid rgba(255,255,255,0.7);border-right:2px solid rgba(255,255,255,0.7);"></div>
+              <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:10px;color:rgba(255,255,255,0.35);letter-spacing:1px;white-space:nowrap;">FRAME VEHICLE</div>
+            </div>
+
+            <!-- GPS stamp -->
+            <div style="position:absolute;bottom:16px;left:12px;right:12px;background:rgba(0,0,0,0.5);border-radius:6px;padding:5px 10px;display:flex;align-items:center;gap:6px;">
+              <div style="width:6px;height:6px;border-radius:50%;background:var(--green);"></div>
+              <span style="font-size:10px;color:rgba(255,255,255,0.6);">41.4806° N, 81.7124° W · 2:47 PM</span>
+            </div>
+          </div>
+
+          <!-- Caption -->
+          <div style="background:#0d1117;padding:6px 16px;text-align:center;border-top:1px solid var(--border);flex-shrink:0;">
+            <span style="font-size:11px;color:var(--text-muted);">Photo will be stamped with your GPS location and time</span>
+          </div>
+
+          <!-- Action buttons -->
+          <div style="background:#0d1117;padding:16px 16px 12px;flex-shrink:0;display:flex;flex-direction:column;gap:10px;">
+            <!-- Primary: shutter -->
+            <button onclick="takePhoto()" style="width:100%;background:var(--blue);color:#fff;border:none;border-radius:12px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+              <span style="font-size:20px;">📸</span> Take Photo
+            </button>
+            <!-- Secondary: QR code -->
+            <button onclick="takePhoto()" style="width:100%;background:rgba(255,255,255,0.06);color:#fff;border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:13px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+              <span style="font-size:18px;">🔲</span> Use QR Code
+            </button>
+            <!-- Tertiary: upload -->
+            <div style="text-align:center;">
+              <button onclick="takePhoto()" style="background:none;border:none;color:var(--text-muted);font-size:12px;cursor:pointer;text-decoration:underline;">Upload from Device</button>
+            </div>
+          </div>
+
+        </div><!-- end report-step1 -->
+
+        <!-- STEP 2: Confirm & Dispatch (shown after photo taken) -->
+        <div id="report-step2" style="display:none;flex-direction:column;height:100%;overflow-y:auto;">
+          <div style="padding:18px 16px 90px;">
+
+            <!-- Step indicator -->
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+              <div style="width:20px;height:20px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:700;">✓</div>
+              <div style="flex:1;height:2px;background:var(--blue);"></div>
+              <div style="width:20px;height:20px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:700;">2</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-left:4px;">Confirm &amp; Dispatch</div>
+            </div>
+
+            <!-- Photo thumb with GPS stamp -->
+            <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;">
+              <div class="photo-thumb" style="border-color:rgba(239,68,68,0.5);">🚗<div class="gps-stamp">41.48°N 81.71°W · 2:47PM</div></div>
+              <div style="flex:1;">
+                <div style="font-size:11px;color:var(--red);font-weight:700;">● HOTLIST MATCH</div>
+                <div style="font-size:13px;font-weight:600;margin-top:4px;">2019 Toyota Camry · White</div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Marcus D. Johnson · Ally Financial</div>
+              </div>
+            </div>
+
+            <!-- Plate / State / VIN -->
+            <div style="margin-bottom:14px;">
+              <div class="form-label">PLATE / STATE / VIN</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+                <input class="form-input" value="GVR4951" placeholder="Plate">
+                <input class="form-input" value="OH" placeholder="State">
+                <input class="form-input" value="4T1B..." placeholder="VIN">
+              </div>
+            </div>
+
+            <!-- Agent assignment -->
+            <div class="agent-card">
+              <div style="font-size:11px;color:var(--text-muted);margin-bottom:9px;">SUGGESTED AGENT</div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="agent-avatar">MR</div>
+                <div>
+                  <div style="font-size:14px;font-weight:600;">Mike Ramirez</div>
+                  <div style="font-size:12px;color:var(--text-dim);">Repo Agent · 0.3 mi away</div>
+                </div>
+                <div style="margin-left:auto;font-size:12px;color:var(--green);">📍 Nearby</div>
+              </div>
+              <button class="btn btn-primary btn-full" style="margin-top:12px;" onclick="showScreen('grid')">✓ Confirm Assignment</button>
+              <div style="text-align:center;margin-top:8px;"><button class="link-btn">Choose Different Agent</button></div>
+            </div>
+
+          </div>
+        </div><!-- end report-step2 -->
+
+      </div><!-- end panel-report -->
+
+      <!-- Bottom nav (shared) -->
+      <div class="bottom-nav">
+        <div class="bnav-item" onclick="showScreen('grid')"><span class="bnav-icon">🗺</span><span class="bnav-label">Grid</span></div>
+        <div class="bnav-item" onclick="showScreen('jobs')"><span class="bnav-icon">💼</span><span class="bnav-label">Jobs</span></div>
+        <div class="bnav-camera active" onclick="showScreen('found')" title="Found Vehicle">📷</div>
+        <div class="bnav-item" onclick="showScreen('leaderboard')"><span class="bnav-icon">🏆</span><span class="bnav-label">Leaderboard</span></div>
+        <div class="bnav-item"><span class="bnav-icon">👤</span><span class="bnav-label">Profile</span></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- screen-found2 now just aliases to found + opens report tab -->
+<div id="screen-found2" class="screen" style="display:none;"></div>
+
+<!-- ════════════════════════════════════════
+     SCREEN 3 — GRID MODE (street-level)
+════════════════════════════════════════ -->
+<div id="screen-grid" class="screen">
+  <div class="phone-frame">
+    <div class="phone-notch"></div>
+    <div class="phone-content">
+      <div class="grid-screen">
+
+        <!-- SVG street map -->
+        <svg id="grid-svg" viewBox="0 0 374 844" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="1" stdDeviation="2" flood-opacity="0.3"/>
+            </filter>
+          </defs>
+
+          <!-- Map background -->
+          <rect width="374" height="844" fill="#ddd6c8"/>
+
+          <!-- Parks / green areas -->
+          <rect x="20" y="200" width="80" height="60" rx="4" fill="#c8dab0" opacity="0.7"/>
+          <rect x="230" y="420" width="70" height="55" rx="4" fill="#c8dab0" opacity="0.7"/>
+          <rect x="290" y="150" width="60" height="80" rx="4" fill="#c8dab0" opacity="0.6"/>
+
+          <!-- Building footprints (background blocks) -->
+          <!-- Row 1 blocks -->
+          <rect x="10" y="90" width="55" height="70" rx="2" fill="#ccc4b8"/>
+          <rect x="72" y="90" width="55" height="70" rx="2" fill="#ccc4b8"/>
+          <rect x="135" y="90" width="55" height="70" rx="2" fill="#ccc4b8"/>
+          <rect x="197" y="90" width="55" height="70" rx="2" fill="#ccc4b8"/>
+          <rect x="260" y="90" width="55" height="70" rx="2" fill="#ccc4b8"/>
+          <rect x="320" y="90" width="44" height="70" rx="2" fill="#ccc4b8"/>
+
+          <!-- Row 2 blocks -->
+          <rect x="10" y="190" width="90" height="80" rx="2" fill="#ccc4b8"/>
+          <rect x="108" y="190" width="55" height="80" rx="2" fill="#ccc4b8"/>
+          <rect x="172" y="190" width="55" height="80" rx="2" fill="#ccc4b8"/>
+          <rect x="235" y="190" width="55" height="80" rx="2" fill="#ccc4b8"/>
+          <rect x="297" y="190" width="67" height="80" rx="2" fill="#ccc4b8"/>
+
+          <!-- Row 3 blocks -->
+          <rect x="10" y="305" width="55" height="80" rx="2" fill="#ccc4b8"/>
+          <rect x="72" y="305" width="55" height="80" rx="2" fill="#ccc4b8"/>
+          <rect x="135" y="305" width="55" height="80" rx="2" fill="#ccc4b8"/>
+          <rect x="197" y="305" width="55" height="80" rx="2" fill="#ccc4b8"/>
+          <rect x="260" y="305" width="104" height="80" rx="2" fill="#ccc4b8"/>
+
+          <!-- Row 4 blocks -->
+          <rect x="10" y="425" width="75" height="75" rx="2" fill="#ccc4b8"/>
+          <rect x="93" y="425" width="55" height="75" rx="2" fill="#ccc4b8"/>
+          <rect x="155" y="425" width="55" height="75" rx="2" fill="#ccc4b8"/>
+          <rect x="218" y="425" width="55" height="75" rx="2" fill="#ccc4b8"/>
+          <rect x="310" y="425" width="54" height="75" rx="2" fill="#ccc4b8"/>
+
+          <!-- Row 5 blocks -->
+          <rect x="10" y="540" width="55" height="70" rx="2" fill="#ccc4b8"/>
+          <rect x="72" y="540" width="55" height="70" rx="2" fill="#ccc4b8"/>
+          <rect x="135" y="540" width="55" height="70" rx="2" fill="#ccc4b8"/>
+          <rect x="197" y="540" width="55" height="70" rx="2" fill="#ccc4b8"/>
+          <rect x="260" y="540" width="104" height="70" rx="2" fill="#ccc4b8"/>
+
+          <!-- Row 6 -->
+          <rect x="10" y="645" width="90" height="70" rx="2" fill="#ccc4b8"/>
+          <rect x="108" y="645" width="55" height="70" rx="2" fill="#ccc4b8"/>
+          <rect x="172" y="645" width="55" height="70" rx="2" fill="#ccc4b8"/>
+          <rect x="235" y="645" width="55" height="70" rx="2" fill="#ccc4b8"/>
+          <rect x="297" y="645" width="67" height="70" rx="2" fill="#ccc4b8"/>
+
+          <!-- SCANNED BLOCK OVERLAYS -->
+          <!-- Done (bright green) — blocks agent already fully covered -->
+          <rect x="10" y="90" width="55" height="70" rx="2" class="block-done"/>
+          <rect x="72" y="90" width="55" height="70" rx="2" class="block-done"/>
+          <rect x="135" y="90" width="55" height="70" rx="2" class="block-done"/>
+          <rect x="10" y="190" width="90" height="80" rx="2" class="block-done"/>
+          <rect x="108" y="190" width="55" height="80" rx="2" class="block-done"/>
+          <rect x="172" y="190" width="55" height="80" rx="2" class="block-done"/>
+          <rect x="10" y="305" width="55" height="80" rx="2" class="block-done"/>
+          <rect x="72" y="305" width="55" height="80" rx="2" class="block-done"/>
+
+          <!-- Recently scanned (lighter blue-green) — just covered -->
+          <rect x="135" y="305" width="55" height="80" rx="2" class="block-recent"/>
+          <rect x="197" y="305" width="55" height="80" rx="2" class="block-recent"/>
+
+          <!-- Current block (bright blue, pulsing) — where agent is right now -->
+          <rect x="197" y="425" width="55" height="75" rx="2" class="block-current" id="current-block"/>
+
+          <!-- Major roads (drawn on top of blocks) -->
+          <!-- Horizontal major arteries -->
+          <rect x="0" y="172" width="374" height="10" fill="#e8dfd0"/>
+          <rect x="0" y="282" width="374" height="10" fill="#e8dfd0"/>
+          <rect x="0" y="393" width="374" height="10" fill="#e8dfd0"/>
+          <rect x="0" y="508" width="374" height="10" fill="#e8dfd0"/>
+          <rect x="0" y="625" width="374" height="10" fill="#e8dfd0"/>
+
+          <!-- Vertical major arteries -->
+          <rect x="0" y="0" width="8" height="844" fill="#e8dfd0"/>
+          <rect x="62" y="0" width="8" height="844" fill="#e8dfd0"/>
+          <rect x="124" y="0" width="8" height="844" fill="#e8dfd0"/>
+          <rect x="188" y="0" width="8" height="844" fill="#e8dfd0"/>
+          <rect x="250" y="0" width="8" height="844" fill="#e8dfd0"/>
+          <rect x="314" y="0" width="8" height="844" fill="#e8dfd0"/>
+          <rect x="366" y="0" width="8" height="844" fill="#e8dfd0"/>
+
+          <!-- Road center lines (dashed yellow for main roads) -->
+          <line x1="0" y1="177" x2="374" y2="177" stroke="#c8b87a" stroke-width="1" stroke-dasharray="12,8" opacity="0.6"/>
+          <line x1="0" y1="287" x2="374" y2="287" stroke="#c8b87a" stroke-width="1" stroke-dasharray="12,8" opacity="0.6"/>
+          <line x1="0" y1="398" x2="374" y2="398" stroke="#c8b87a" stroke-width="1" stroke-dasharray="12,8" opacity="0.6"/>
+          <line x1="66" y1="0" x2="66" y2="844" stroke="#c8b87a" stroke-width="1" stroke-dasharray="12,8" opacity="0.6"/>
+          <line x1="192" y1="0" x2="192" y2="844" stroke="#c8b87a" stroke-width="1" stroke-dasharray="12,8" opacity="0.6"/>
+          <line x1="318" y1="0" x2="318" y2="844" stroke="#c8b87a" stroke-width="1" stroke-dasharray="12,8" opacity="0.6"/>
+
+          <!-- Road labels -->
+          <text x="16" y="170" class="road-label">Euclid Ave</text>
+          <text x="16" y="280" class="road-label">Carnegie Ave</text>
+          <text x="16" y="390" class="road-label">Chester Ave</text>
+          <text x="16" y="506" class="road-label">Cedar Ave</text>
+          <text x="70" y="88" class="road-label" transform="rotate(-90,70,88)" text-anchor="end">E 55th St</text>
+          <text x="196" y="88" class="road-label" transform="rotate(-90,196,88)" text-anchor="end">E 71st St</text>
+          <text x="320" y="88" class="road-label" transform="rotate(-90,320,88)" text-anchor="end">E 87th St</text>
+
+          <!-- Agent driving trail (path already driven) -->
+          <polyline
+            points="16,645 16,625 16,508 16,393 66,393 66,282 66,172 128,172 128,282 128,393 192,393 192,462"
+            stroke="rgba(59,130,246,0.65)" stroke-width="3.5" fill="none"
+            stroke-linecap="round" stroke-linejoin="round"
+          />
+          <!-- Fading older trail -->
+          <polyline
+            points="16,844 16,645"
+            stroke="rgba(59,130,246,0.25)" stroke-width="3" fill="none"
+            stroke-linecap="round"
+          />
+
+          <!-- LPR scan beam (horizontal sweep from agent position) -->
+          <g id="scan-beam" opacity="0.6">
+            <line x1="130" y1="462" x2="260" y2="462" stroke="rgba(34,197,94,0.8)" stroke-width="2"/>
+            <line x1="130" y1="462" x2="260" y2="462" stroke="rgba(34,197,94,0.3)" stroke-width="12" stroke-linecap="round"/>
+          </g>
+
+          <!-- Compass -->
+          <g transform="translate(340, 520)">
+            <circle r="18" fill="rgba(13,17,23,0.75)" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+            <text text-anchor="middle" y="-6" fill="white" font-size="8" font-family="sans-serif" font-weight="bold">N</text>
+            <text text-anchor="middle" y="12" fill="rgba(255,255,255,0.5)" font-size="7" font-family="sans-serif">S</text>
+            <text x="-10" y="3" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="7" font-family="sans-serif">W</text>
+            <text x="10" y="3" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="7" font-family="sans-serif">E</text>
+          </g>
+
+          <!-- Map scale bar -->
+          <g transform="translate(10, 790)">
+            <rect width="60" height="4" fill="rgba(0,0,0,0.5)" rx="1"/>
+            <text y="14" fill="rgba(0,0,0,0.6)" font-size="8" font-family="sans-serif">0.1 mi</text>
+          </g>
+        </svg>
+
+        <!-- LPR scan flash overlay -->
+        <div class="scan-flash"></div>
+
+        <!-- Agent position marker (on top of SVG) -->
+        <div class="agent-marker" id="agent-pos" style="left:216px;top:462px;"></div>
+
+        <!-- Latest scan popup -->
+        <div class="scan-popup">
+          <div class="scan-popup-label">● JUST SCANNED</div>
+          <div class="scan-plate" id="latest-plate">GVR4951</div>
+          <div class="scan-state">Ohio</div>
+          <div class="scan-time" id="scan-time">0s ago</div>
+        </div>
+
+        <!-- Recent scan history -->
+        <div class="scan-history">
+          <div class="scan-history-label">RECENT SCANS</div>
+          <div class="scan-hist-row">
+            <div class="scan-hist-plate">FJG2093</div>
+            <div class="scan-hist-time">12s</div>
+          </div>
+          <div class="scan-hist-row">
+            <div class="scan-hist-plate">DM0T55</div>
+            <div class="scan-hist-time">28s</div>
+          </div>
+          <div class="scan-hist-row">
+            <div class="scan-hist-plate">033YY7</div>
+            <div class="scan-hist-time">41s</div>
+          </div>
+          <div class="scan-hist-row">
+            <div class="scan-hist-plate">H8304</div>
+            <div class="scan-hist-time">55s</div>
+          </div>
+        </div>
+
+        <!-- Grid top bar -->
+        <div class="grid-topbar">
+          <div class="grid-mode-row">
+            <span class="badge badge-blue">⬛ Grid Mode</span>
+            <span style="font-size:11px;color:var(--text-dim);">Cleveland — Hough District</span>
+            <span style="font-size:11px;color:var(--text-dim);margin-left:auto;">47 / 120</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:39%;"></div>
+          </div>
+          <div class="progress-labels">
+            <span style="font-size:10px;color:var(--text-muted);">39% complete</span>
+            <span style="font-size:10px;color:var(--text-muted);">73 blocks remaining</span>
+          </div>
+        </div>
+
+        <!-- Stats bar -->
+        <div class="grid-bottom" style="bottom:70px;">
+          <div class="grid-stat">
+            <div class="grid-stat-val" id="speed-val">28</div>
+            <div class="grid-stat-label">mph</div>
+          </div>
+          <div class="grid-stat">
+            <div class="grid-stat-val" id="scan-count">847</div>
+            <div class="grid-stat-label">scans today</div>
+          </div>
+          <div class="grid-stat">
+            <div class="grid-stat-val" style="color:var(--green);">●●●●</div>
+            <div class="grid-stat-label">GPS</div>
+          </div>
+          <button class="btn btn-secondary" style="padding:8px 18px;">⏸ Pause</button>
+        </div>
+
+        <!-- Bottom nav -->
+        <div class="bottom-nav">
+          <div class="bnav-item active" onclick="showScreen('grid')"><span class="bnav-icon">🗺</span><span class="bnav-label">Grid</span></div>
+          <div class="bnav-item" onclick="showScreen('jobs')"><span class="bnav-icon">💼</span><span class="bnav-label">Jobs</span></div>
+          <div class="bnav-camera" onclick="showScreen('found')" title="Found Vehicle">📷</div>
+          <div class="bnav-item" onclick="showScreen('leaderboard')"><span class="bnav-icon">🏆</span><span class="bnav-label">Leaderboard</span></div>
+          <div class="bnav-item"><span class="bnav-icon">👤</span><span class="bnav-label">Profile</span></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN 4 — LEADERBOARD
+════════════════════════════════════════ -->
+<div id="screen-leaderboard" class="screen">
+  <div class="phone-frame">
+    <div class="phone-notch"></div>
+    <div class="phone-content" style="background:var(--navy);position:relative;overflow-y:auto;">
+      <div class="lb-header">
+        <div class="lb-title">Leaderboard</div>
+        <div class="lb-subtitle">Repo Agents</div>
+        <div class="lb-month-nav">
+          <button class="month-arrow">‹</button>
+          <span style="font-size:14px;font-weight:600;">Feb 2026</span>
+          <button class="month-arrow">›</button>
+          <span class="lb-date-range">Feb 1 – Feb 25</span>
+        </div>
+      </div>
+
+      <div class="podium-section">
+        <div class="podium-slot slot-2">
+          <div class="podium-avatar">JT</div>
+          <div class="podium-name">J. Torres</div>
+          <div class="podium-score">38 Repos</div>
+          <div class="podium-block">2</div>
+        </div>
+        <div class="podium-slot slot-1">
+          <div class="podium-avatar"><span class="podium-crown">👑</span>MR</div>
+          <div class="podium-name">M. Ramirez</div>
+          <div class="podium-score">47 Repos</div>
+          <div class="podium-block">1</div>
+        </div>
+        <div class="podium-slot slot-3">
+          <div class="podium-avatar">AL</div>
+          <div class="podium-name">A. Lewis</div>
+          <div class="podium-score">31 Repos</div>
+          <div class="podium-block">3</div>
+        </div>
+      </div>
+
+      <div class="lb-list">
+        <div class="lb-row">
+          <div class="lb-rank">4</div><div class="lb-avatar av-orange">DW</div>
+          <div class="lb-name">D. Williams</div><div class="lb-score">28</div><div class="lb-trend trend-up">↑</div>
+        </div>
+        <div class="lb-row">
+          <div class="lb-rank">5</div><div class="lb-avatar av-blue">SK</div>
+          <div class="lb-name">S. Kim</div><div class="lb-score">25</div><div class="lb-trend trend-down">↓</div>
+        </div>
+        <div class="lb-row me">
+          <div class="lb-rank" style="color:var(--blue-light);">6</div>
+          <div class="lb-avatar" style="background:rgba(37,99,235,0.2);color:var(--blue-light);">ME</div>
+          <div class="lb-name" style="color:var(--blue-light);font-weight:700;">You</div>
+          <div class="lb-score" style="color:var(--blue-light);">22</div>
+          <div class="lb-trend trend-up">↑</div>
+        </div>
+        <div class="lb-row">
+          <div class="lb-rank">7</div><div class="lb-avatar av-purple">RB</div>
+          <div class="lb-name">R. Brown</div><div class="lb-score">19</div><div class="lb-trend trend-down">↓</div>
+        </div>
+        <div class="lb-row">
+          <div class="lb-rank">8</div><div class="lb-avatar av-yellow">CP</div>
+          <div class="lb-name">C. Patel</div><div class="lb-score">16</div><div class="lb-trend trend-up">↑</div>
+        </div>
+        <div class="lb-row">
+          <div class="lb-rank">9</div><div class="lb-avatar">NM</div>
+          <div class="lb-name">N. Martinez</div><div class="lb-score">14</div><div class="lb-trend trend-down">↓</div>
+        </div>
+        <div class="lb-row">
+          <div class="lb-rank">10</div><div class="lb-avatar">LH</div>
+          <div class="lb-name">L. Harris</div><div class="lb-score">11</div><div class="lb-trend trend-up">↑</div>
+        </div>
+      </div>
+
+      <!-- Role filter tabs -->
+      <div class="lb-role-tabs" style="bottom:70px;">
+        <div class="role-tab active">Repo</div>
+        <div class="role-tab">Rollback</div>
+        <div class="role-tab">Spotter</div>
+        <div class="role-tab">Scanning</div>
+      </div>
+      <!-- Bottom nav -->
+      <div class="bottom-nav">
+        <div class="bnav-item" onclick="showScreen('grid')"><span class="bnav-icon">🗺</span><span class="bnav-label">Grid</span></div>
+        <div class="bnav-item" onclick="showScreen('jobs')"><span class="bnav-icon">💼</span><span class="bnav-label">Jobs</span></div>
+        <div class="bnav-camera" onclick="showScreen('found')" title="Found Vehicle">📷</div>
+        <div class="bnav-item active" onclick="showScreen('leaderboard')"><span class="bnav-icon">🏆</span><span class="bnav-label">Leaderboard</span></div>
+        <div class="bnav-item"><span class="bnav-icon">👤</span><span class="bnav-label">Profile</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    const ids = { jobs:'screen-jobs', found:'screen-found', found2:'screen-found2', grid:'screen-grid', leaderboard:'screen-leaderboard' };
+    const navIdx = { jobs:0, found:1, found2:1, grid:2, leaderboard:3 };
+    document.getElementById(ids[name]).classList.add('active');
+    const btns = document.querySelectorAll('.nav-btn');
+    if (btns[navIdx[name]]) btns[navIdx[name]].classList.add('active');
+  }
+
+  // Layer toggles
+  document.querySelectorAll('.layer-toggle').forEach(t => t.addEventListener('click', () => t.classList.toggle('on')));
+
+  // Role tabs
+  document.querySelectorAll('.role-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      tab.closest('.lb-role-tabs').querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+
+  // Grid mode — live scan counter and plate rotation
+  const plates = ['GVR4951','FJG2093','DM0T55','033YY7','H8304','KPX441','7RBW22','JNM990','LKZ331'];
+  let scanIdx = 0;
+  let scanCount = 847;
+  let scanSeconds = 0;
+
+  function rotateScan() {
+    scanIdx = (scanIdx + 1) % plates.length;
+    scanCount++;
+    scanSeconds = 0;
+    document.getElementById('latest-plate').textContent = plates[scanIdx];
+    document.getElementById('scan-count').textContent = scanCount.toLocaleString();
+  }
+
+  function tickScanTime() {
+    scanSeconds++;
+    const el = document.getElementById('scan-time');
+    if (el) el.textContent = scanSeconds + 's ago';
+  }
+
+  // Scan beam animation
+  let beamOpacity = 0.6;
+  let beamDir = -1;
+  function animateBeam() {
+    const beam = document.getElementById('scan-beam');
+    if (beam) {
+      beamOpacity += beamDir * 0.04;
+      if (beamOpacity <= 0.1) beamDir = 1;
+      if (beamOpacity >= 0.9) beamDir = -1;
+      beam.setAttribute('opacity', beamOpacity);
+    }
+  }
+
+  // Speed fluctuation
+  const speeds = [24,26,28,30,28,25,22,27,31,29];
+  let speedIdx = 0;
+  function updateSpeed() {
+    speedIdx = (speedIdx + 1) % speeds.length;
+    const el = document.getElementById('speed-val');
+    if (el) el.textContent = speeds[speedIdx];
+  }
+
+  setInterval(rotateScan, 4000);
+  setInterval(tickScanTime, 1000);
+  setInterval(animateBeam, 50);
+  setInterval(updateSpeed, 3000);
+
+  function switchTab(tab) {
+    const scanPanel = document.getElementById('panel-scan');
+    const reportPanel = document.getElementById('panel-report');
+    const tabScan = document.getElementById('tab-scan');
+    const tabReport = document.getElementById('tab-report');
+    if (!scanPanel || !reportPanel) return;
+
+    if (tab === 'scan') {
+      scanPanel.style.display = 'flex';
+      reportPanel.style.display = 'none';
+      tabScan.style.color = '#fff';
+      tabScan.style.borderBottomColor = 'var(--blue-light)';
+      tabReport.style.color = 'rgba(255,255,255,0.45)';
+      tabReport.style.borderBottomColor = 'transparent';
+    } else {
+      scanPanel.style.display = 'none';
+      reportPanel.style.display = 'flex';
+      // Always start at step 1 when switching to this tab
+      document.getElementById('report-step1').style.display = 'flex';
+      document.getElementById('report-step2').style.display = 'none';
+      tabScan.style.color = 'rgba(255,255,255,0.45)';
+      tabScan.style.borderBottomColor = 'transparent';
+      tabReport.style.color = '#fff';
+      tabReport.style.borderBottomColor = 'var(--blue-light)';
+    }
+  }
+
+  function takePhoto() {
+    // Simulate shutter flash then advance to step 2
+    const step1 = document.getElementById('report-step1');
+    const step2 = document.getElementById('report-step2');
+    // Flash effect
+    const flash = document.createElement('div');
+    flash.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:9999;opacity:0.9;pointer-events:none;transition:opacity 0.3s ease;';
+    document.body.appendChild(flash);
+    setTimeout(() => { flash.style.opacity = '0'; }, 80);
+    setTimeout(() => { document.body.removeChild(flash); }, 400);
+    // Show step 2
+    setTimeout(() => {
+      step1.style.display = 'none';
+      step2.style.display = 'flex';
+    }, 200);
+  }
+
+  function reportFromScan() {
+    // Coming from LPR hotlist alert — switch to Vehicle Found tab and skip to step 2
+    dismissAlert();
+    switchTab('report');
+    document.getElementById('report-step1').style.display = 'none';
+    document.getElementById('report-step2').style.display = 'flex';
+    // Update tab highlight
+    document.getElementById('tab-scan').style.color = 'rgba(255,255,255,0.45)';
+    document.getElementById('tab-scan').style.borderBottomColor = 'transparent';
+    document.getElementById('tab-report').style.color = '#fff';
+    document.getElementById('tab-report').style.borderBottomColor = 'var(--blue-light)';
+  }
+
+  function triggerHotlistAlert() {
+    const alert = document.getElementById('hotlist-alert');
+    if (alert) alert.style.display = 'block';
+  }
+
+  function dismissAlert() {
+    const alert = document.getElementById('hotlist-alert');
+    if (alert) alert.style.display = 'none';
+  }
+</script>
+</body>
+</html>
